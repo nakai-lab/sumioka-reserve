@@ -133,6 +133,7 @@ function render() {
     <div class="wait"><b>${d.waiting}</b><small>人待ち</small></div>
     <div class="dr">${d.full ? '本日の整理券は終了' : `今とると ${d.next_eta ? esc(d.next_eta) + ' ごろ' : '午後以降'}`}</div>
     <div class="bar"><i style="width:${d.issued ? Math.round(d.done_upto / d.issued * 100) : 0}%"></i></div></button>`).join('');
+  if (!st.doctors.length) h += `<div class="card"><p style="margin:0">本日、整理券で受付する先生はいません。</p></div>`;
   view.innerHTML = h;
 }
 
