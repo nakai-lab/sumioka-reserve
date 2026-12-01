@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>整理券｜成城墨岡クリニック</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--soft:#f3f8f5;--ink:#16302a;--sub:#6b7f78;--main:#1e8a5a;--deep:#13603f;--leaf:#8fd3a9;--mainbg:#e6f4ec;--acc:#e8875a;--line:#e3ece7}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Zen Kaku Gothic New",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:480px;margin:0 auto;padding:0 18px 48px}
+header{background:#fff;padding:18px;border-bottom:1px solid var(--line);position:relative}
+header::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;background:linear-gradient(90deg,var(--deep),var(--main),var(--leaf))}
+header .in{max-width:480px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.logo{flex:none;width:40px;height:40px;border-radius:12px;background:linear-gradient(140deg,var(--main),var(--deep));display:grid;place-items:center}
+h1{font-size:19px;margin:0;line-height:1.25;color:var(--deep);font-weight:900}
+.now{font-size:13px;color:var(--sub)}
+.note{font-size:13px;color:var(--sub);margin:6px 0 12px}
+.msg{background:var(--soft);border-radius:14px;padding:12px 14px;margin:16px 0 0;font-size:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:12px;box-shadow:0 4px 18px rgba(19,96,63,.06)}
+.doc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.doc:disabled{opacity:.55;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--leaf);outline-offset:2px}
+.dn{font-size:19px;font-weight:700}.dr{font-size:13px;color:var(--sub)}
+.wait{grid-row:span 2;text-align:right;align-self:center}
+.wait b{font-size:34px;color:var(--main);line-height:1;font-weight:900}.wait small{display:block;font-size:12px;color:var(--sub)}
+.row{display:flex;justify-content:space-between;gap:8px;font-size:15px;padding:10px 0;border-top:1px solid var(--line)}
+.row span:first-child{color:var(--sub)}.row span:last-child{font-weight:700;white-space:nowrap}
+.bar{height:8px;background:var(--mainbg);border-radius:6px;overflow:hidden;margin:12px 0 4px;grid-column:1/-1}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--leaf),var(--main));border-radius:6px}
+.big{width:100%;min-height:56px;border:0;border-radius:16px;background:linear-gradient(135deg,var(--main),var(--deep));color:#fff;font:inherit;font-size:18px;font-weight:900;cursor:pointer;box-shadow:0 6px 18px rgba(30,138,90,.28)}
+.big:disabled{background:var(--soft);color:#a9b8b2;box-shadow:none}
+.ghost{min-height:44px;border:1px solid var(--line);background:#fff;color:var(--deep);border-radius:12px;font:inherit;padding:0 14px;cursor:pointer}
+.ticket{background:linear-gradient(150deg,#26a06a,var(--main) 45%,var(--deep));color:#fff;border-radius:22px;padding:24px 20px 22px;text-align:center;position:relative;margin:16px 0 12px;box-shadow:0 10px 28px rgba(19,96,63,.25);overflow:hidden}
+.ticket .lbl{font-size:14px;opacity:.92}
+.ticket .no{font-size:clamp(76px,26vw,116px);font-weight:900;line-height:1;margin:8px 0 6px}
+.ticket .eta{font-size:22px;font-weight:700}
+.ticket .ahead{display:inline-block;margin-top:12px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);border-radius:99px;padding:4px 16px;font-weight:700}
+.ticket::before,.ticket::after{content:"";position:absolute;top:58%;width:24px;height:24px;border-radius:50%;background:var(--bg);transform:translateY(-50%)}
+.ticket::before{left:-12px}.ticket::after{right:-12px}
+.ticket.called{background:linear-gradient(150deg,#f0a074,var(--acc))}
+.ticket.end{background:linear-gradient(150deg,#9aa9a3,#6f7f79)}
+.tk-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--sub);margin:-4px 4px 16px}
+.lineok{color:#06a74a;font-weight:700}
+h2{font-size:16px;margin:22px 0 12px;color:var(--deep);display:flex;align-items:center;gap:8px}
+h2::before{content:"";width:6px;height:18px;border-radius:3px;background:linear-gradient(var(--leaf),var(--main))}
+.fl{display:block;font-weight:700;font-size:15px;margin:14px 0 6px}.fl em{font-style:normal;font-size:12px;color:#fff;background:var(--main);border-radius:6px;padding:1px 7px;margin-left:6px}
+.tx{width:100%;min-height:50px;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:14px;padding:0 14px;background:var(--soft);color:var(--ink)}
+.tx:focus{background:#fff;border-color:var(--leaf)}
+.err{color:#b4472a;font-size:14px;font-weight:700;margin:8px 0 0}
+.closed{text-align:center;padding:30px 20px}.closed .t{font-size:42px;font-weight:900;color:var(--deep);line-height:1.2;margin:6px 0}
+.back{margin-top:16px}
+.load{color:var(--sub);text-align:center;padding:40px 0}
+</style>
+</head>
+<body>
+<header><div class="in"><div class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div><div><h1>成城墨岡クリニック 整理券</h1><div class="now" id="now">読み込み中…</div></div></div></header>
+<div class="wrap"><main id="view"><p class="load">読み込み中…</p></main>
+<p class="note" style="margin-top:24px">時間はおおよその目安です。順番が近づいたらご来院ください。ご不明な点はお電話（03-3749-1122）へ。</p></div>
+<script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<script>
+{
+// ===== 設定 =====
+const API = 'https://qhdyktpgrmxeccnynixn.supabase.co/functions/v1/ticket';
+const KEY = 'sb_publishable_uI5fDJgHzQqOmPDhy4jr_Q_QYSTBltu';
+const LIFF_ID = ''; // 整理券用のLIFF IDを入れる（空なら普通のWebページとして動く）
+
+const view = document.getElementById('view');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ls = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} } };
+const todayKey = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+let device = ls.get('sk_device', null);
+if (!device) { device = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()); ls.set('sk_device', device); }
+let saved = ls.get('sk_tickets', {}); if (saved.day !== todayKey) saved = { day: todayKey, tokens: [] };
+let st = null, mine = [], sel = null, draft = ls.get('sk_name', ''), err = '', busy = false, idToken = '';
+
+async function api(body) {
+  const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: KEY }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({ error: 'net' }));
+  return j;
+}
+const ERR = { before: '整理券の発行はまだ始まっていません。', after: '本日の整理券の発行は終了しました。', paused: 'ただいま整理券の発行を停止しています。', closed: '本日は休診日です。', soldout: '本日の整理券はすべて配布しました。', full: '本日のこの先生の整理券は終了しました。', dup: 'このスマホでは、すでにこの先生の整理券を取っています。', name: 'お名前をフルネームで入れてください。', busy: '短い時間に多く発行されています。少し待ってからお試しください。', net: '通信できませんでした。電波の良いところでもう一度お試しください。' };
+
+async function load() {
+  const [s, m] = await Promise.all([api({ action: 'status' }), saved.tokens.length ? api({ action: 'mine', tokens: saved.tokens }) : { tickets: [] }]);
+  if (s.error) { view.innerHTML = `<p class="load">${ERR.net}</p>`; return; }
+  st = s; mine = m.tickets || [];
+  render();
+}
+
+function ticketCard(t) {
+  const end = t.status !== 'waiting', now = !end && t.ahead === 0;
+  return `<div class="ticket ${now ? 'called' : end ? 'end' : ''}"><div class="lbl">${esc(t.doctor)}　${esc(t.name)} 様</div><div class="no">${t.number}</div>` +
+    (end ? `<div class="eta">${t.status === 'cancelled' ? 'キャンセルしました' : '受付済み'}</div>` :
+      now ? `<div class="eta">まもなく順番です</div><div class="ahead">受付にお越しください</div>` :
+      `<div class="eta">${t.eta ? esc(t.eta) + ' ごろ' : '午後以降になる見込み'}</div><div class="ahead">あと ${t.ahead} 人</div>`) + `</div>` +
+    (end ? '' : `<div class="tk-foot"><span>${t.line ? `<span class="lineok">LINEでお知らせします</span>（${st.notify_ahead}人前・順番のとき）` : 'この画面を開くと最新の順番がわかります'}</span><button class="ghost" data-cancel="${esc(t.token)}">取り消す</button></div>`);
+}
+
+function render() {
+  document.getElementById('now').textContent = `現在 ${st.now}　／　整理券は毎朝 ${st.issue_start} から`;
+  const open = st.state === 'open';
+  if (sel) {
+    const d = st.doctors.find(x => x.id === sel); if (!d) { sel = null; return render(); }
+    const have = mine.find(t => t.doctor_id === d.id && t.status === 'waiting');
+    let h = `<div class="card" style="margin-top:16px"><div class="dn">${esc(d.name)}</div><div class="dr">${esc(d.role || '')}</div>
+      <div class="bar"><i style="width:${d.issued ? Math.round(d.done_upto / d.issued * 100) : 0}%"></i></div>
+      <div class="row"><span>診察が終わった番号</span><span>${d.done_upto} 番まで</span></div>
+      <div class="row"><span>いま待っている人</span><span>${d.waiting} 人</span></div>
+      <div class="row"><span>今とると</span><span>${d.issued + 1} 番・${d.next_eta ? esc(d.next_eta) + ' ごろ' : '午後以降'}</span></div>`;
+    if (have) h += `</div>` + ticketCard(have);
+    else if (d.full) h += `<p class="err">本日のこの先生の整理券は終了しました。</p></div>`;
+    else if (!open) h += `<p class="err">${ERR[st.state] || ''}</p></div>`;
+    else h += `<label class="fl" for="nm">受診される方のお名前（フルネーム）<em>必須</em></label>
+      <input id="nm" class="tx" autocomplete="name" maxlength="40" placeholder="例：成城 花子" value="${esc(draft)}">
+      <p class="note">受付でお名前をお呼びします。</p>
+      <button class="big" id="issueBtn" ${draft.trim() && !busy ? '' : 'disabled'}>${busy ? '発行しています…' : '整理券を発行する'}</button>
+      ${err ? `<p class="err">${esc(err)}</p>` : ''}</div>`;
+    h += `<button class="ghost back" data-back>← 先生の一覧へ</button>`;
+    view.innerHTML = h; return;
+  }
+  let h = mine.filter(t => t.status === 'waiting').map(ticketCard).join('');
+  if (st.message) h += `<div class="msg">${esc(st.message)}</div>`;
+  if (open && st.remaining !== null) h += `<div class="msg" style="display:flex;justify-content:space-between;align-items:center"><span>本日の残り枚数</span><b style="font-size:22px;color:var(--deep)">${st.remaining} <small style="font-size:13px;font-weight:400">／ ${st.daily_total} 枚</small></b></div>`;
+  if (!open && !mine.some(t => t.status === 'waiting')) {
+    h += st.state === 'before' ? `<div class="card closed" style="margin-top:16px"><div class="dr">本日の整理券</div><div class="t">${esc(st.issue_start)} から</div><p class="note">${esc(st.issue_start)}になったら、このページで先生を選んで整理券を取ってください。</p></div>`
+      : `<div class="card closed" style="margin-top:16px"><p style="margin:0;font-weight:700">${ERR[st.state]}</p></div>`;
+  }
+  h += `<h2>先生を選んでください</h2>` + st.doctors.map(d => `<button class="card doc" data-doc="${esc(d.id)}">
+    <div><div class="dn">${esc(d.name)}</div><div class="dr">${esc(d.role || '')}${d.done_upto ? `・${d.done_upto}番まで診察終了` : ''}</div></div>
+    <div class="wait"><b>${d.waiting}</b><small>人待ち</small></div>
+    <div class="dr">${d.full ? '本日の整理券は終了' : `今とると ${d.next_eta ? esc(d.next_eta) + ' ごろ' : '午後以降'}`}</div>
+    <div class="bar"><i style="width:${d.issued ? Math.round(d.done_upto / d.issued * 100) : 0}%"></i></div></button>`).join('');
+  view.innerHTML = h;
+}
+
+view.addEventListener('input', e => { if (e.target.id === 'nm') { draft = e.target.value; const b = document.getElementById('issueBtn'); if (b) b.disabled = !draft.trim() || busy; } });
+view.addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.doc) { sel = b.dataset.doc; err = ''; render(); scrollTo(0, 0); }
+  else if ('back' in b.dataset) { sel = null; render(); }
+  else if (b.id === 'issueBtn') {
+    busy = true; err = ''; render();
+    const j = await api({ action: 'issue', doctor_id: sel, name: draft.trim(), device_id: device, id_token: idToken });
+    busy = false;
+    if (j.ticket) { saved.tokens.push(j.ticket.token); ls.set('sk_tickets', saved); ls.set('sk_name', draft.trim()); }
+    else err = ERR[j.error] || '発行できませんでした。もう一度お試しください。';
+    await load();
+  } else if (b.dataset.cancel) {
+    if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'もう一度押すと取り消し'; return; }
+    await api({ action: 'cancel', token: b.dataset.cancel }); await load();
+  }
+});
+
+(async () => {
+  if (LIFF_ID && window.liff) {
+    try {
+      await liff.init({ liffId: LIFF_ID });
+      if (liff.isInClient() && !liff.isLoggedIn()) liff.login();
+      if (liff.isLoggedIn()) idToken = liff.getIDToken() || '';
+    } catch (e) { console.warn('LIFF', e); }
+  }
+  await load();
+  setInterval(() => { if (!busy && document.activeElement?.id !== 'nm') load(); }, 20000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+})();
+}
+</script>
+</body>
+</html>

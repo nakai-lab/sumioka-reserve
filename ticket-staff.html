@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>整理券 受付画面｜成城墨岡クリニック</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--soft:#f3f8f5;--ink:#16302a;--sub:#6b7f78;--main:#1e8a5a;--deep:#13603f;--leaf:#8fd3a9;--mainbg:#e6f4ec;--acc:#e8875a;--line:#e3ece7}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--soft);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif}
+header{background:#fff;border-bottom:1px solid var(--line);padding:14px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+header::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;background:linear-gradient(90deg,var(--deep),var(--main),var(--leaf))}
+h1{font-size:18px;margin:0;color:var(--deep);font-weight:900;flex:1}
+.pill{font-size:13px;border-radius:99px;padding:4px 12px;background:var(--mainbg);color:var(--deep);font-weight:700;white-space:nowrap}
+.pill.off{background:#fbe9e1;color:#a24a24}
+.wrap{max-width:1200px;margin:0 auto;padding:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 4px 18px rgba(19,96,63,.06)}
+.dn{font-size:19px;font-weight:700}.dr{font-size:13px;color:var(--sub)}
+.stats{display:flex;gap:8px;margin:12px 0}
+.stats div{flex:1;background:var(--soft);border-radius:12px;padding:8px 10px;text-align:center}
+.stats b{display:block;font-size:24px;color:var(--deep);line-height:1.2}.stats small{font-size:12px;color:var(--sub)}
+.next{border:2px solid var(--leaf);border-radius:14px;padding:12px 14px;margin-bottom:10px;background:#fbfefc}
+.next .no{font-size:30px;font-weight:900;color:var(--main);margin-right:8px}
+.big{width:100%;min-height:56px;border:0;border-radius:14px;background:linear-gradient(135deg,var(--main),var(--deep));color:#fff;font:inherit;font-size:18px;font-weight:900;cursor:pointer;box-shadow:0 6px 16px rgba(30,138,90,.25)}
+.big:disabled{background:var(--soft);color:#a9b8b2;box-shadow:none}
+.btns{display:flex;gap:8px;margin-top:8px}
+.ghost{flex:1;min-height:44px;border:1px solid var(--line);background:#fff;color:var(--deep);border-radius:12px;font:inherit;font-size:15px;padding:0 12px;cursor:pointer}
+.ghost:disabled{color:#b9c6c1}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--leaf);outline-offset:2px}
+details{margin-top:12px}summary{cursor:pointer;color:var(--deep);font-weight:700;font-size:14px;padding:6px 0}
+.list{max-height:320px;overflow:auto;border-top:1px solid var(--line)}
+.li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 2px;border-bottom:1px solid var(--line);font-size:15px}
+.li .n{font-weight:900;color:var(--deep);text-align:right}
+.li select{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:8px;padding:4px;background:#fff}
+.st-done,.st-skipped,.st-cancelled{color:#9aa9a3}
+.tag{font-size:11px;background:#06c755;color:#fff;border-radius:6px;padding:1px 5px;margin-left:4px}
+h2{font-size:16px;color:var(--deep);margin:28px 0 12px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
+label{font-size:14px;color:var(--sub);display:flex;flex-direction:column;gap:4px}
+input,select{font:inherit;font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--soft);color:var(--ink)}
+input[type=checkbox]{min-height:auto;width:20px;height:20px}
+.row{display:flex;align-items:center;gap:8px;flex-direction:row;color:var(--ink)}
+.save{min-height:48px;border:0;border-radius:12px;background:var(--deep);color:#fff;font:inherit;font-weight:700;padding:0 20px;cursor:pointer}
+.doctbl{width:100%;border-collapse:collapse;font-size:15px}
+.doctbl td,.doctbl th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
+.doctbl input{width:100%;min-height:40px}
+.login{max-width:380px;margin:60px auto}
+.err{color:#b4472a;font-weight:700;font-size:14px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:12px;padding:10px 16px;font-size:14px;z-index:10}
+.toast[hidden]{display:none}
+@media(max-width:600px){.doctbl thead{display:none}.doctbl tr{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}.doctbl td{border:0;padding:0}.doctbl td:nth-child(5){grid-column:1/-1}}
+</style>
+</head>
+<body>
+<header><h1>整理券 受付画面</h1><span class="pill" id="state">—</span><span class="pill" id="count">—</span><button class="ghost" id="logout" style="flex:none" hidden>ログアウト</button></header>
+<div class="wrap" id="app"><p class="dr">読み込み中…</p></div>
+<div class="toast" id="toast" hidden role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+{
+const URL_ = 'https://qhdyktpgrmxeccnynixn.supabase.co';
+const KEY = 'sb_publishable_uI5fDJgHzQqOmPDhy4jr_Q_QYSTBltu';
+const API = URL_ + '/functions/v1/ticket';
+const sb = supabase.createClient(URL_, KEY);
+const app = document.getElementById('app');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const STATE = { open: '配布中', before: '配布前', after: '本日の配布終了', paused: '配布を停止中', closed: '休診日' };
+const ST = { waiting: '待ち', done: '終了', skipped: '飛ばし', cancelled: '取消' };
+const DOW = ['日', '月', '火', '水', '木', '金', '土'];
+let data = null, editing = false, busy = false;
+
+function toast(t) { const el = document.getElementById('toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 2500); }
+async function call(body) {
+  const { data: s } = await sb.auth.getSession();
+  const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + (s.session?.access_token || '') }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({ error: 'net' }));
+  if (j.error === 'login') { showLogin('このアカウントでは整理券を操作できません（受付・院長のみ）。'); throw 0; }
+  return j;
+}
+function showLogin(msg = '') {
+  document.getElementById('logout').hidden = true;
+  app.innerHTML = `<form class="card login" id="lf"><h2 style="margin-top:0">受付・院長ログイン</h2>
+    <label>メールアドレス<input id="em" type="email" autocomplete="username" required></label><br>
+    <label>パスワード<input id="pw" type="password" autocomplete="current-password" required></label><br>
+    <button class="big" type="submit">ログイン</button>${msg ? `<p class="err">${esc(msg)}</p>` : ''}
+    <p class="dr">カウンセリング予約の管理画面と同じアカウントで入れます。</p></form>`;
+}
+app.addEventListener('submit', async e => {
+  if (e.target.id === 'lf') {
+    e.preventDefault();
+    const { error } = await sb.auth.signInWithPassword({ email: document.getElementById('em').value, password: document.getElementById('pw').value });
+    if (error) return showLogin('メールアドレスかパスワードが違います。');
+    load();
+  }
+});
+document.getElementById('logout').onclick = async () => { await sb.auth.signOut(); showLogin(); };
+
+async function load() {
+  if (editing || busy) return;
+  try { data = await call({ action: 'staff_board' }); } catch { return; }
+  if (data.error) { app.innerHTML = `<p class="err">読み込めませんでした。</p>`; return; }
+  render();
+}
+function render() {
+  const s = data.settings;
+  document.getElementById('logout').hidden = false;
+  const stEl = document.getElementById('state'); stEl.textContent = STATE[data.state] || data.state; stEl.className = 'pill' + (data.state === 'open' ? '' : ' off');
+  document.getElementById('count').textContent = `本日 ${data.used}${s.daily_total ? ' ／ ' + s.daily_total : ''} 枚`;
+  const ovm = new Map(data.overrides.map(o => [o.doctor_id, o.on_duty]));
+  let h = `<div class="card" style="margin-bottom:14px"><div class="dn" style="font-size:16px">本日（${DOW[data.dow]}曜）の先生</div><div class="dr">曜日の担当表どおりに並びます。代診・休診の日はここで今日だけ変えられます。</div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">${data.all_doctors.filter(d => d.active).map(d => { const base = (d.weekdays || []).includes(data.dow), ov = ovm.has(d.id), on = ov ? ovm.get(d.id) : base;
+      return `<button class="ghost" style="flex:none;${on ? 'background:var(--mainbg);border-color:var(--leaf);font-weight:700' : 'color:#9aa9a3'}" data-today="${esc(d.id)}" data-on="${on ? 1 : 0}" data-base="${base ? 1 : 0}">${on ? '✓ ' : ''}${esc(d.name)}${ov ? '（今日だけ）' : ''}</button>`; }).join('')}</div></div>`;
+  h += `<div class="grid">` + data.doctors.map(d => {
+    const w = d.tickets.filter(t => t.status === 'waiting');
+    const nx = w[0], after = w.slice(1, 4);
+    return `<div class="card"><div class="dn">${esc(d.name)}</div><div class="dr">${esc(d.role || '')}・1人 約${d.avg_minutes}分</div>
+      <div class="stats"><div><b>${d.done_upto}</b><small>番まで終了</small></div><div><b>${w.length}</b><small>人待ち</small></div><div><b>${d.issued}</b><small>番まで発行</small></div></div>
+      ${nx ? `<div class="next"><div class="dr">次に呼ぶ人</div><span class="no">${nx.number}</span><b>${esc(nx.name)} 様</b>${nx.line ? '<span class="tag">LINE</span>' : ''}
+        ${after.length ? `<div class="dr" style="margin-top:4px">そのあと：${after.map(t => `${t.number}番 ${esc(t.name)}様`).join('、')}</div>` : ''}</div>` : `<div class="next"><span class="dr">待っている人はいません</span></div>`}
+      <button class="big" data-next="${esc(d.id)}" ${nx ? '' : 'disabled'}>${nx ? `${nx.number}番 診察終了` : '待ちなし'}</button>
+      <div class="btns"><button class="ghost" data-skip="${esc(d.id)}" ${nx ? '' : 'disabled'}>不在で飛ばす</button><button class="ghost" data-undo="${esc(d.id)}" ${d.done_upto ? '' : 'disabled'}>1つ戻す</button></div>
+      <details><summary>本日の整理券一覧（${d.tickets.length}件）</summary><div class="list">${d.tickets.map(t => `<div class="li st-${t.status}"><span class="n">${t.number}</span><span>${esc(t.name)} 様${t.line ? '<span class="tag">LINE</span>' : ''}</span>
+        <select data-set="${esc(t.id)}" aria-label="${t.number}番の状態">${Object.entries(ST).map(([k, v]) => `<option value="${k}" ${k === t.status ? 'selected' : ''}>${v}</option>`).join('')}</select></div>`).join('') || '<p class="dr">まだありません</p>'}</div></details></div>`;
+  }).join('') + `</div>`;
+  if (!data.doctors.length) h += `<div class="card"><p>本日の先生がいません。上で今日の先生を選ぶか、下の「先生の設定」で曜日を入れてください。</p></div>`;
+
+  h += `<h2>配布の設定</h2><form class="card" id="sf"><div class="form">
+    <label>配布開始<input type="time" id="s_start" value="${esc(s.issue_start)}"></label>
+    <label>配布終了<input type="time" id="s_end" value="${esc(s.issue_end)}"></label>
+    <label>1日の上限枚数（全体）<input type="number" id="s_total" min="1" max="2000" value="${s.daily_total ?? ''}" placeholder="なし"></label>
+    <label>LINE通知（何人前）<input type="number" id="s_ahead" min="1" max="30" value="${s.notify_ahead}"></label>
+    <label>午前の診療<input id="s_am" value="${esc((s.sessions[0] || []).join('-'))}" placeholder="10:00-12:00"></label>
+    <label>午後の診療<input id="s_pm" value="${esc((s.sessions[1] || []).join('-'))}" placeholder="14:00-18:00"></label>
+    <label>患者さんへのお知らせ（任意）<input id="s_msg" maxlength="200" value="${esc(s.message || '')}" placeholder="例：本日は院長の診察は午前のみです"></label>
+    <div><div class="dr" style="margin-bottom:4px">休診日（配布しない曜日）</div><div style="display:flex;gap:10px;flex-wrap:wrap">${DOW.map((n, i) => `<label class="row"><input type="checkbox" data-dow="${i}" ${s.closed_days.includes(i) ? 'checked' : ''}>${n}</label>`).join('')}</div></div>
+    <label class="row"><input type="checkbox" id="s_pause" ${s.paused ? 'checked' : ''}>配布を一時停止する</label>
+  </div><p><button class="save" type="submit">設定を保存</button></p></form>`;
+
+  h += `<h2>先生の設定</h2><div class="card"><table class="doctbl"><thead><tr><th>お名前</th><th>科・肩書き</th><th>1人の目安（分）</th><th>先生ごとの上限</th><th>診察する曜日</th><th>使う</th><th></th></tr></thead><tbody>` +
+    [...data.all_doctors, { id: '', name: '', role: '', avg_minutes: 8, daily_limit: null, active: true, sort: data.all_doctors.length + 1 }].map(d => `<tr data-doc="${esc(d.id)}">
+      <td><input data-f="name" value="${esc(d.name)}" placeholder="${d.id ? '' : '先生を追加'}" aria-label="お名前"></td>
+      <td><input data-f="role" value="${esc(d.role || '')}" aria-label="科・肩書き"></td>
+      <td><input data-f="avg_minutes" type="number" min="1" max="120" value="${d.avg_minutes}" aria-label="1人の目安（分）"></td>
+      <td><input data-f="daily_limit" type="number" min="1" value="${d.daily_limit ?? ''}" placeholder="なし" aria-label="先生ごとの上限"></td>
+      <td><div style="display:flex;gap:6px;flex-wrap:wrap">${DOW.map((n, i) => `<label class="row" style="gap:2px"><input type="checkbox" data-wd="${i}" ${(d.weekdays || []).includes(i) ? 'checked' : ''}>${n}</label>`).join('')}</div></td>
+      <td><label class="row"><input type="checkbox" data-f="active" ${d.active ? 'checked' : ''}>使う</label></td>
+      <td><button class="ghost" data-savedoc="${esc(d.id)}" data-sort="${d.sort}">${d.id ? '保存' : '追加'}</button></td></tr>`).join('') + `</tbody></table></div>`;
+  app.innerHTML = h;
+}
+
+app.addEventListener('focusin', e => { if (e.target.closest('#sf, .doctbl')) editing = true; });
+app.addEventListener('focusout', e => { if (e.target.closest('#sf, .doctbl')) setTimeout(() => { if (!document.activeElement?.closest?.('#sf, .doctbl')) editing = false; }, 50); });
+app.addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b || busy) return;
+  const run = async (body, msg) => { busy = true; b.disabled = true; try { await call(body); toast(msg); } finally { busy = false; } await load(); };
+  if (b.dataset.next) run({ action: 'staff_next', doctor_id: b.dataset.next }, '診察終了にしました');
+  else if (b.dataset.skip) run({ action: 'staff_next', doctor_id: b.dataset.skip, skip: true }, '飛ばしました（一覧から「待ち」に戻せます）');
+  else if (b.dataset.undo) run({ action: 'staff_undo', doctor_id: b.dataset.undo }, '1つ戻しました');
+  else if (b.dataset.today) {
+    const on = b.dataset.on === '1', base = b.dataset.base === '1', next = !on;
+    run({ action: 'staff_today', doctor_id: b.dataset.today, on_duty: next === base ? null : next }, next ? '今日の先生に入れました' : '今日の先生から外しました');
+  }
+  else if ('savedoc' in b.dataset) {
+    const tr = b.closest('tr'), v = f => tr.querySelector(`[data-f="${f}"]`);
+    if (!v('name').value.trim()) return toast('お名前を入れてください');
+    editing = false;
+    run({ action: 'staff_doctor', id: b.dataset.savedoc || undefined, name: v('name').value, role: v('role').value, avg_minutes: +v('avg_minutes').value, daily_limit: +v('daily_limit').value || null, active: v('active').checked, sort: +b.dataset.sort, weekdays: [...tr.querySelectorAll('[data-wd]:checked')].map(x => +x.dataset.wd) }, '先生の設定を保存しました');
+  }
+});
+app.addEventListener('change', async e => {
+  const sel = e.target.closest('[data-set]'); if (!sel) return;
+  busy = true; try { await call({ action: 'staff_set_status', ticket_id: sel.dataset.set, status: sel.value }); toast('変更しました'); } finally { busy = false; } load();
+});
+app.addEventListener('submit', async e => {
+  if (e.target.id !== 'sf') return; e.preventDefault();
+  const g = id => document.getElementById(id).value.trim();
+  const ses = [g('s_am'), g('s_pm')].filter(Boolean).map(x => x.replace(/[〜~ー－]/g, '-').split('-').map(t => t.trim().padStart(5, '0')));
+  if (ses.some(p => p.length !== 2 || p.some(t => !/^\d{2}:\d{2}$/.test(t)))) return toast('診療時間は「10:00-12:00」の形で入れてください');
+  editing = false; busy = true;
+  try {
+    await call({ action: 'staff_settings', issue_start: g('s_start'), issue_end: g('s_end'), daily_total: +g('s_total') || null, notify_ahead: +g('s_ahead'), sessions: ses, message: g('s_msg'), paused: document.getElementById('s_pause').checked, closed_days: [...document.querySelectorAll('[data-dow]:checked')].map(x => +x.dataset.dow) });
+    toast('設定を保存しました');
+  } finally { busy = false; }
+  load();
+});
+
+(async () => {
+  const { data: s } = await sb.auth.getSession();
+  if (!s.session) showLogin(); else load();
+  setInterval(load, 10000);
+})();
+}
+</script>
+</body>
+</html>
