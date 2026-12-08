@@ -105,6 +105,7 @@ async function load() {
   if (data.error) { app.innerHTML = `<p class="err">読み込めませんでした。</p>`; return; }
   render();
 }
+function deskUrl(id) { const d = data.all_doctors.find(x => x.id === id); return d ? new URL('ticket-desk.html?k=' + d.desk_token, location.href).href : ''; }
 function render() {
   const s = data.settings;
   document.getElementById('logout').hidden = false;
@@ -123,6 +124,7 @@ function render() {
         ${after.length ? `<div class="dr" style="margin-top:4px">そのあと：${after.map(t => `${t.number}番 ${esc(t.name)}様`).join('、')}</div>` : ''}</div>` : `<div class="next"><span class="dr">待っている人はいません</span></div>`}
       <button class="big" data-next="${esc(d.id)}" ${nx ? '' : 'disabled'}>${nx ? `${nx.number}番 診察終了` : '待ちなし'}</button>
       <div class="btns"><button class="ghost" data-skip="${esc(d.id)}" ${nx ? '' : 'disabled'}>不在で飛ばす</button><button class="ghost" data-undo="${esc(d.id)}" ${d.done_upto ? '' : 'disabled'}>1つ戻す</button></div>
+      <div class="btns"><button class="ghost" data-desk="${esc(deskUrl(d.id))}">先生の小窓を開く</button><button class="ghost" style="flex:none" data-copy="${esc(deskUrl(d.id))}">URLをコピー</button></div>
       <details><summary>本日の整理券一覧（${d.tickets.length}件）</summary><div class="list">${d.tickets.map(t => `<div class="li st-${t.status}"><span class="n">${t.number}</span><span>${esc(t.name)} 様${t.line ? '<span class="tag">LINE</span>' : ''}</span>
         <select data-set="${esc(t.id)}" aria-label="${t.number}番の状態">${Object.entries(ST).map(([k, v]) => `<option value="${k}" ${k === t.status ? 'selected' : ''}>${v}</option>`).join('')}</select></div>`).join('') || '<p class="dr">まだありません</p>'}</div></details></div>`;
   }).join('') + `</div>`;
@@ -157,6 +159,8 @@ app.addEventListener('focusout', e => { if (e.target.closest('#sf, .doctbl')) se
 app.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b || busy) return;
   const run = async (body, msg) => { busy = true; b.disabled = true; try { await call(body); toast(msg); } finally { busy = false; } await load(); };
+  if (b.dataset.desk) { const w = window.open(b.dataset.desk, 'desk-' + b.dataset.desk.slice(-6), 'width=360,height=500,menubar=no,toolbar=no,location=no'); if (!w) toast('小窓を開けませんでした（ポップアップを許可してください）'); return; }
+  if (b.dataset.copy) { try { await navigator.clipboard.writeText(b.dataset.copy); toast('先生の小窓のURLをコピーしました'); } catch { prompt('このURLを先生のパソコンで開いてください', b.dataset.copy); } return; }
   if (b.dataset.next) run({ action: 'staff_next', doctor_id: b.dataset.next }, '診察終了にしました');
   else if (b.dataset.skip) run({ action: 'staff_next', doctor_id: b.dataset.skip, skip: true }, '飛ばしました（一覧から「待ち」に戻せます）');
   else if (b.dataset.undo) run({ action: 'staff_undo', doctor_id: b.dataset.undo }, '1つ戻しました');
@@ -191,7 +195,8 @@ app.addEventListener('submit', async e => {
 (async () => {
   const { data: s } = await sb.auth.getSession();
   if (!s.session) showLogin(); else load();
-  setInterval(load, 10000);
+  try { sb.channel('ticket-updates').on('broadcast', { event: 'update' }, () => load()).subscribe(); } catch (e) { console.warn(e); }
+  setInterval(load, 30000);
 })();
 }
 </script>

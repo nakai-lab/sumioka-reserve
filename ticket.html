@@ -58,8 +58,9 @@ h2::before{content:"";width:6px;height:18px;border-radius:3px;background:linear-
 <body>
 <header><div class="in"><div class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div><div><h1>成城墨岡クリニック 整理券</h1><div class="now" id="now">読み込み中…</div></div></div></header>
 <div class="wrap"><main id="view"><p class="load">読み込み中…</p></main>
-<p class="note" style="margin-top:24px">時間はおおよその目安です。順番が近づいたらご来院ください。ご不明な点はお電話（03-3749-1122）へ。</p></div>
+<p class="note" style="margin-top:24px">順番が近づいたらご来院ください。ご不明な点はお電話（03-3749-1122）へ。</p></div>
 <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 {
 // ===== 設定 =====
@@ -95,7 +96,7 @@ function ticketCard(t) {
   return `<div class="ticket ${now ? 'called' : end ? 'end' : ''}"><div class="lbl">${esc(t.doctor)}　${esc(t.name)} 様</div><div class="no">${t.number}</div>` +
     (end ? `<div class="eta">${t.status === 'cancelled' ? 'キャンセルしました' : '受付済み'}</div>` :
       now ? `<div class="eta">まもなく順番です</div><div class="ahead">受付にお越しください</div>` :
-      `<div class="eta">${t.eta ? esc(t.eta) + ' ごろ' : '午後以降になる見込み'}</div><div class="ahead">あと ${t.ahead} 人</div>`) + `</div>` +
+      `<div class="eta">あと ${t.ahead} 人</div><div class="ahead">順番が近づいたらご来院ください</div>`) + `</div>` +
     (end ? '' : `<div class="tk-foot"><span>${t.line ? `<span class="lineok">LINEでお知らせします</span>（${st.notify_ahead}人前・順番のとき）` : 'この画面を開くと最新の順番がわかります'}</span><button class="ghost" data-cancel="${esc(t.token)}">取り消す</button></div>`);
 }
 
@@ -109,7 +110,7 @@ function render() {
       <div class="bar"><i style="width:${d.issued ? Math.round(d.done_upto / d.issued * 100) : 0}%"></i></div>
       <div class="row"><span>診察が終わった番号</span><span>${d.done_upto} 番まで</span></div>
       <div class="row"><span>いま待っている人</span><span>${d.waiting} 人</span></div>
-      <div class="row"><span>今とると</span><span>${d.issued + 1} 番・${d.next_eta ? esc(d.next_eta) + ' ごろ' : '午後以降'}</span></div>`;
+      <div class="row"><span>今とると</span><span>${d.issued + 1} 番</span></div>`;
     if (have) h += `</div>` + ticketCard(have);
     else if (d.full) h += `<p class="err">本日のこの先生の整理券は終了しました。</p></div>`;
     else if (!open) h += `<p class="err">${ERR[st.state] || ''}</p></div>`;
@@ -131,7 +132,7 @@ function render() {
   h += `<h2>先生を選んでください</h2>` + st.doctors.map(d => `<button class="card doc" data-doc="${esc(d.id)}">
     <div><div class="dn">${esc(d.name)}</div><div class="dr">${esc(d.role || '')}${d.done_upto ? `・${d.done_upto}番まで診察終了` : ''}</div></div>
     <div class="wait"><b>${d.waiting}</b><small>人待ち</small></div>
-    <div class="dr">${d.full ? '本日の整理券は終了' : `今とると ${d.next_eta ? esc(d.next_eta) + ' ごろ' : '午後以降'}`}</div>
+    <div class="dr">${d.full ? '本日の整理券は終了' : `今とると ${d.issued + 1} 番`}</div>
     <div class="bar"><i style="width:${d.issued ? Math.round(d.done_upto / d.issued * 100) : 0}%"></i></div></button>`).join('');
   if (!st.doctors.length) h += `<div class="card"><p style="margin:0">本日、整理券で受付する先生はいません。</p></div>`;
   view.innerHTML = h;
@@ -164,7 +165,14 @@ view.addEventListener('click', async e => {
     } catch (e) { console.warn('LIFF', e); }
   }
   await load();
-  setInterval(() => { if (!busy && document.activeElement?.id !== 'nm') load(); }, 20000);
+  // 先生・受付が「診察終了」を押したら、すぐに画面を更新（つながらないときは30秒ごと）
+  const safeLoad = () => { if (!busy && document.activeElement?.id !== 'nm') load(); };
+  let tm = null;
+  try {
+    supabase.createClient(API.replace('/functions/v1/ticket', ''), KEY).channel('ticket-updates')
+      .on('broadcast', { event: 'update' }, () => { clearTimeout(tm); tm = setTimeout(safeLoad, 300 + Math.random() * 1200); }).subscribe();
+  } catch (e) { console.warn(e); }
+  setInterval(safeLoad, 30000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
 })();
 }

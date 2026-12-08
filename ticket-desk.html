@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>診察の順番｜成城墨岡クリニック</title>
+<style>
+:root{--bg:#fff;--soft:#f3f8f5;--ink:#16302a;--sub:#6b7f78;--main:#1e8a5a;--deep:#13603f;--leaf:#8fd3a9;--mainbg:#e6f4ec;--acc:#e8875a;--line:#e3ece7}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 "Hiragino Sans","Noto Sans JP","Noto Sans CJK JP","Yu Gothic UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+#app{display:flex;flex-direction:column;min-height:100%;padding:12px 14px 14px;gap:10px}
+.hd{display:flex;align-items:center;gap:8px}
+.hd .dn{font-size:16px;font-weight:800;color:var(--deep);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dot{width:9px;height:9px;border-radius:50%;background:#c3cfca;flex:none}.dot.on{background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.18)}
+.pin{flex:none;min-height:32px;border:1px solid var(--line);background:#fff;color:var(--deep);border-radius:10px;font:inherit;font-size:12px;font-weight:700;padding:0 10px;cursor:pointer}
+.now{border:2px solid var(--leaf);border-radius:16px;padding:12px 14px;background:#fbfefc}
+.now .lb{font-size:12px;color:var(--sub);font-weight:700}
+.now .row{display:flex;align-items:baseline;gap:10px;margin-top:2px}
+.now .no{font-size:46px;font-weight:900;color:var(--main);line-height:1;font-variant-numeric:tabular-nums}
+.now .nm{font-size:20px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag{font-size:10px;background:#06c755;color:#fff;border-radius:5px;padding:1px 5px;margin-left:4px;vertical-align:middle}
+.big{width:100%;min-height:64px;border:0;border-radius:16px;background:linear-gradient(135deg,var(--main),var(--deep));color:#fff;font:inherit;font-size:19px;font-weight:900;cursor:pointer;box-shadow:0 6px 16px rgba(30,138,90,.25);letter-spacing:.02em}
+.big:disabled{background:var(--soft);color:#a9b8b2;box-shadow:none;cursor:default}
+.big.flash{animation:fl .5s}@keyframes fl{0%{transform:scale(.97)}100%{transform:scale(1)}}
+.sub2{display:flex;gap:8px}
+.ghost{flex:1;min-height:40px;border:1px solid var(--line);background:#fff;color:var(--deep);border-radius:12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.ghost:disabled{color:#b9c6c1;cursor:default}
+button:focus-visible{outline:3px solid var(--leaf);outline-offset:2px}
+.stats{display:flex;gap:6px}
+.stats div{flex:1;background:var(--soft);border-radius:10px;padding:6px 4px;text-align:center}
+.stats b{display:block;font-size:20px;color:var(--deep);line-height:1.2;font-variant-numeric:tabular-nums}.stats small{font-size:11px;color:var(--sub)}
+.list{font-size:13px;color:var(--sub)}
+.list p{margin:0;padding:5px 0;border-top:1px solid var(--line);display:flex;gap:8px}
+.list b{color:var(--ink);min-width:2.2em;text-align:right;font-variant-numeric:tabular-nums}
+.msg{font-size:12px;color:var(--sub);margin-top:auto}
+.err{color:#b4472a;font-weight:700}
+.toast{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:10px;padding:8px 14px;font-size:13px;z-index:9;white-space:nowrap}
+.toast[hidden]{display:none}
+@media(min-width:520px){#app{max-width:440px;margin:0 auto}}
+</style>
+</head>
+<body>
+<div id="app"><p class="msg">読み込み中…</p></div>
+<div class="toast" id="toast" hidden role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+{
+const URL_ = 'https://qhdyktpgrmxeccnynixn.supabase.co';
+const KEY = 'sb_publishable_uI5fDJgHzQqOmPDhy4jr_Q_QYSTBltu';
+const API = URL_ + '/functions/v1/ticket';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ls = { get(k) { try { return localStorage.getItem(k) } catch { return null } }, set(k, v) { try { localStorage.setItem(k, v) } catch {} } };
+// 先生ごとのURL（?k=合言葉）。一度開けば、このパソコンでは覚えておく
+const qk = new URLSearchParams(location.search).get('k');
+if (qk) ls.set('sk_desk', qk);
+const token = qk || ls.get('sk_desk');
+let app = document.getElementById('app'), data = null, busy = false, live = false, pipWin = null;
+
+function toast(t) { const el = (pipWin?.document || document).getElementById('toast'); if (!el) return; el.textContent = t; el.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => el.hidden = true, 2200); }
+async function call(action, extra = {}) {
+  const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: KEY }, body: JSON.stringify({ action, token, ...extra }) });
+  return r.json().catch(() => ({ error: 'net' }));
+}
+async function load() {
+  if (busy) return;
+  const j = await call('desk_board');
+  if (j.error === 'token') { app.innerHTML = `<p class="err">このURLは使えません。受付の画面から、先生の小窓をもう一度開いてください。</p>`; return; }
+  if (j.error) { app.querySelector('.msg') && (app.querySelector('.msg').textContent = '通信できませんでした。少し待つと自動でつながります。'); return; }
+  data = j; render();
+}
+function render() {
+  const w = data.tickets.filter(t => t.status === 'waiting');
+  const fin = data.tickets.filter(t => t.status === 'done' || t.status === 'skipped');
+  const nx = w[0], after = w.slice(1, 4);
+  document.title = nx ? `${nx.number}番 ${nx.name}様｜${data.doctor.name}` : `待ちなし｜${data.doctor.name}`;
+  app.innerHTML = `
+    <div class="hd"><span class="dot ${live ? 'on' : ''}" title="${live ? '自動で更新中' : '30秒ごとに更新'}"></span><span class="dn">${esc(data.doctor.name)}</span>
+      <button class="pin" id="pin">${pipWin ? '元に戻す' : '前面に固定'}</button></div>
+    <div class="now"><div class="lb">${nx ? '次の患者さん' : ''}</div>
+      ${nx ? `<div class="row"><span class="no">${nx.number}</span><span class="nm">${esc(nx.name)} 様${nx.line ? '<span class="tag">LINE</span>' : ''}</span></div>` : `<div class="row"><span class="nm" style="color:var(--sub);font-size:17px">待っている患者さんはいません</span></div>`}</div>
+    <button class="big" id="next" ${nx ? '' : 'disabled'}>${nx ? `${nx.number}番 診察終了 → 次へ` : '待ちなし'}</button>
+    <div class="sub2"><button class="ghost" id="skip" ${nx ? '' : 'disabled'}>不在で飛ばす</button><button class="ghost" id="undo" ${fin.length ? '' : 'disabled'}>1つ戻す</button></div>
+    <div class="stats"><div><b>${w.length}</b><small>人待ち</small></div><div><b>${fin.length ? Math.max(...fin.map(t => t.number)) : 0}</b><small>番まで終了</small></div><div><b>${data.tickets.length ? Math.max(...data.tickets.map(t => t.number)) : 0}</b><small>番まで発行</small></div></div>
+    ${after.length ? `<div class="list">${after.map(t => `<p><b>${t.number}</b><span>${esc(t.name)} 様</span></p>`).join('')}</div>` : ''}
+    <p class="msg">${data.on_duty ? '' : '※ 今日の担当になっていません（受付の画面で変更できます）。'}押すと、患者さんのスマホの順番もすぐ変わります。</p>`;
+}
+async function act(action, extra, msg) {
+  if (busy) return; busy = true;
+  const b = app.querySelector('#' + (action === 'desk_undo' ? 'undo' : extra?.skip ? 'skip' : 'next')); if (b) { b.disabled = true; b.classList.add('flash'); }
+  const j = await call(action, extra);
+  busy = false;
+  if (j.error) { toast('通信できませんでした。もう一度押してください'); return load(); }
+  data = j; render(); toast(msg);
+}
+function bind(root) {
+  root.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || b.disabled) return;
+    if (b.id === 'next') act('desk_next', {}, '診察終了にしました');
+    else if (b.id === 'skip') act('desk_next', { skip: true }, '飛ばしました（受付の画面で戻せます）');
+    else if (b.id === 'undo') act('desk_undo', {}, '1つ戻しました');
+    else if (b.id === 'pin') pin();
+  });
+}
+// 電子カルテの上に小さく浮かせておく（Chrome・Edge）。使えないブラウザでは小さな別ウィンドウで開く
+async function pin() {
+  if (pipWin) { pipWin.close(); return; }
+  if ('documentPictureInPicture' in window) {
+    try {
+      pipWin = await documentPictureInPicture.requestWindow({ width: 340, height: 460 });
+      for (const s of document.querySelectorAll('style')) pipWin.document.head.appendChild(s.cloneNode(true));
+      pipWin.document.title = document.title;
+      pipWin.document.body.append(app, document.getElementById('toast').cloneNode(true));
+      bind(app);
+      pipWin.addEventListener('pagehide', () => { document.body.prepend(app); pipWin = null; render(); });
+      render(); return;
+    } catch (e) { pipWin = null; }
+  }
+  const w = window.open(location.pathname + '?k=' + encodeURIComponent(token), 'sumioka-desk', 'width=360,height=500,menubar=no,toolbar=no,location=no,status=no');
+  if (!w) toast('小窓を開けませんでした（ポップアップを許可してください）');
+}
+
+if (!token) app.innerHTML = `<p class="err">先生ごとのURLから開いてください（受付の画面の「先生の小窓」から開けます）。</p>`;
+else {
+  bind(app);
+  load();
+  try {
+    const sb = supabase.createClient(URL_, KEY);
+    sb.channel('ticket-updates').on('broadcast', { event: 'update' }, () => load())
+      .subscribe(st => { live = st === 'SUBSCRIBED'; if (data) render(); });
+  } catch (e) { console.warn(e); }
+  setInterval(load, 30000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+}
+}
+</script>
+</body>
+</html>
