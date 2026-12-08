@@ -97,7 +97,7 @@ function ticketCard(t) {
     (end ? `<div class="eta">${t.status === 'cancelled' ? 'キャンセルしました' : '受付済み'}</div>` :
       now ? `<div class="eta">まもなく順番です</div><div class="ahead">受付にお越しください</div>` :
       `<div class="eta">あと ${t.ahead} 人</div><div class="ahead">順番が近づいたらご来院ください</div>`) + `</div>` +
-    (end ? '' : `<div class="tk-foot"><span>${t.line ? `<span class="lineok">LINEでお知らせします</span>（${st.notify_ahead}人前・順番のとき）` : 'この画面を開くと最新の順番がわかります'}</span><button class="ghost" data-cancel="${esc(t.token)}">取り消す</button></div>`);
+    (end ? '' : `<div class="tk-foot"><span>${t.line ? `<span class="lineok">LINEでお知らせします</span>（${st.notify_ahead}人前・順番のとき）` : '順番は自動で更新されます'}</span><button class="ghost" data-cancel="${esc(t.token)}">取り消す</button></div>`);
 }
 
 function render() {
