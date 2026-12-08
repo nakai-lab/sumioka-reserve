@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>診察の順番｜成城墨岡クリニック</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#13603f">
 <style>
 :root{--bg:#fff;--soft:#f3f8f5;--ink:#16302a;--sub:#6b7f78;--main:#1e8a5a;--deep:#13603f;--leaf:#8fd3a9;--mainbg:#e6f4ec;--acc:#e8875a;--line:#e3ece7}
 *{box-sizing:border-box;min-width:0}
@@ -56,6 +58,7 @@ const ls = { get(k) { try { return localStorage.getItem(k) } catch { return null
 const qk = new URLSearchParams(location.search).get('k');
 if (qk) ls.set('sk_desk', qk);
 const key = qk || ls.get('sk_desk');
+const canPin = 'documentPictureInPicture' in window && !matchMedia('(pointer: coarse)').matches; // スマホでは出さない
 let docId = ls.get('sk_desk_doc'), oldToken = null; // oldToken：以前の先生ごとURL
 let app = document.getElementById('app'), data = null, busy = false, live = false, pipWin = null, doctors = null;
 
@@ -86,7 +89,7 @@ async function showPicker() {
   app.innerHTML = `<div class="hd"><span class="dn">先生のお名前を選んでください</span></div>
     <div style="display:flex;flex-direction:column;gap:8px">${on.map(btn).join('')}</div>
     ${off.length ? `<div class="lb" style="font-size:12px;color:var(--sub);font-weight:700;margin-top:6px">その他の先生</div><div style="display:flex;flex-direction:column;gap:8px">${off.map(btn).join('')}</div>` : ''}
-    <p class="msg">一度選ぶと、このパソコンでは次から自動でその先生の画面になります。</p>`;
+    <p class="msg">一度選ぶと、このスマホでは次から自動でその先生の画面になります。</p>`;
 }
 function render() {
   const w = data.tickets.filter(t => t.status === 'waiting');
@@ -95,7 +98,7 @@ function render() {
   document.title = nx ? `${nx.number}番 ${nx.name}様｜${data.doctor.name}` : `待ちなし｜${data.doctor.name}`;
   app.innerHTML = `
     <div class="hd"><span class="dot ${live ? 'on' : ''}" title="${live ? '自動で更新中' : '30秒ごとに更新'}"></span><span class="dn">${esc(data.doctor.name)}</span>
-      ${oldToken ? '' : '<button class="pin" id="change">先生を変える</button>'}<button class="pin" id="pin">${pipWin ? '元に戻す' : '前面に固定'}</button></div>
+      ${oldToken ? '' : '<button class="pin" id="change">先生を変える</button>'}${canPin ? `<button class="pin" id="pin">${pipWin ? '元に戻す' : '前面に固定'}</button>` : ''}</div>
     ${data.on_duty ? '' : `<div class="now" style="border-color:#f0c4a8;background:#fff8f3"><div class="lb" style="color:#a24a24">今日の担当になっていません</div><p style="margin:4px 0 8px;font-size:13px">押すと、患者さんの整理券の画面にこの先生が出て、受付が始まります。</p><button class="big" id="dutyOn" style="min-height:48px;font-size:16px">今日、診察する</button></div>`}
     <div class="now"><div class="lb">${nx ? '次の患者さん' : ''}</div>
       ${nx ? `<div class="row"><span class="no">${nx.number}</span><span class="nm">${esc(nx.name)} 様${nx.line ? '<span class="tag">LINE</span>' : ''}</span></div>` : `<div class="row"><span class="nm" style="color:var(--sub);font-size:17px">待っている患者さんはいません</span></div>`}</div>
