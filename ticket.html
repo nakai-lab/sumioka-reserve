@@ -43,6 +43,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--leaf);outline-o
 .ticket.called{background:linear-gradient(150deg,#f0a074,var(--acc))}
 .ticket.end{background:linear-gradient(150deg,#9aa9a3,#6f7f79)}
 .tk-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--sub);margin:-4px 4px 16px}
+.shot{background:#fff8ec;border:1px solid #f3dfb8;border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.6;color:#6b5320;margin:0 0 16px}.shot b{display:block;font-size:14px;color:#5a4416;margin-bottom:2px}
 .lineok{color:#06a74a;font-weight:700}
 h2{font-size:16px;margin:22px 0 12px;color:var(--deep);display:flex;align-items:center;gap:8px}
 h2::before{content:"";width:6px;height:18px;border-radius:3px;background:linear-gradient(var(--leaf),var(--main))}
@@ -97,7 +98,8 @@ function ticketCard(t) {
     (end ? `<div class="eta">${t.status === 'cancelled' ? 'キャンセルしました' : '受付済み'}</div>` :
       now ? `<div class="eta">まもなく順番です</div><div class="ahead">受付にお越しください</div>` :
       `<div class="eta">あと ${t.ahead} 人</div><div class="ahead">順番が近づいたらご来院ください</div>`) + `</div>` +
-    (end ? '' : `<div class="tk-foot"><span>${t.line ? `<span class="lineok">LINEでお知らせします</span>（${st.notify_ahead}人前・順番のとき）` : '順番は自動で更新されます'}</span><button class="ghost" data-cancel="${esc(t.token)}">取り消す</button></div>`);
+    (end ? '' : `<div class="tk-foot"><span>${t.line ? `<span class="lineok">LINEでお知らせします</span>（${st.notify_ahead}人前・順番のとき）` : '順番は自動で更新されます'}</span><button class="ghost" data-cancel="${esc(t.token)}">取り消す</button></div>
+      <div class="shot"><b>この画面をスクリーンショットで残しておいてください。</b>別のスマホやブラウザでは整理券が表示されないことがあります。そのときは、受付で番号とお名前をお伝えください。</div>`);
 }
 
 function render() {
