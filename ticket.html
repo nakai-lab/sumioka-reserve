@@ -43,6 +43,11 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--leaf);outline-o
 .ticket.called{background:linear-gradient(150deg,#f0a074,var(--acc))}
 .ticket.end{background:linear-gradient(150deg,#9aa9a3,#6f7f79)}
 .tk-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--sub);margin:-4px 4px 16px}
+.always{margin:14px 0 0;background:var(--mainbg);color:var(--deep);border-radius:12px;padding:10px 14px;font-size:14px;font-weight:700;text-align:center}
+.cardbtn{display:flex;flex-direction:column;align-items:center;gap:4px;border:2px dashed var(--leaf);background:#fbfefc;border-radius:16px;padding:18px 14px;text-align:center;cursor:pointer;color:var(--deep)}
+.cardbtn b{font-size:17px}.cardbtn span{font-size:12px;color:var(--sub)}
+.cardprev{display:flex;gap:10px;align-items:center}.cardprev img{width:140px;max-height:100px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+.addcard{margin:-6px 4px 14px}.addcard label{display:block;text-align:center;border:1px dashed var(--leaf);border-radius:12px;padding:10px;color:var(--deep);font-weight:700;font-size:14px;cursor:pointer;background:#fbfefc}
 .shot{background:#fff8ec;border:1px solid #f3dfb8;border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.6;color:#6b5320;margin:0 0 16px}.shot b{display:block;font-size:14px;color:#5a4416;margin-bottom:2px}
 .lineok{color:#06a74a;font-weight:700}
 h2{font-size:16px;margin:22px 0 12px;color:var(--deep);display:flex;align-items:center;gap:8px}
@@ -58,7 +63,7 @@ h2::before{content:"";width:6px;height:18px;border-radius:3px;background:linear-
 </head>
 <body>
 <header><div class="in"><div class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div><div><h1>成城墨岡クリニック 整理券</h1><div class="now" id="now">読み込み中…</div></div></div></header>
-<div class="wrap"><main id="view"><p class="load">読み込み中…</p></main>
+<div class="wrap"><p class="always">診察内容によって、順番は前後する場合があります。</p><main id="view"><p class="load">読み込み中…</p></main>
 <p class="note" style="margin-top:24px">順番が近づいたらご来院ください。ご不明な点はお電話（03-3749-1122）へ。</p></div>
 <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -76,14 +81,31 @@ const todayKey = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
 let device = ls.get('sk_device', null);
 if (!device) { device = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()); ls.set('sk_device', device); }
 let saved = ls.get('sk_tickets', {}); if (saved.day !== todayKey) saved = { day: todayKey, tokens: [] };
-let st = null, mine = [], sel = null, draft = ls.get('sk_name', ''), err = '', busy = false, idToken = '';
+let st = null, mine = [], sel = null, draft = ls.get('sk_name', ''), err = '', busy = false, idToken = '', photo = null, photoBusy = false;
+// 診察券の写真：スマホで撮った写真を長い辺1600pxのJPEGに縮めて送る（通信量を減らす）
+function compress(file) {
+  return new Promise((ok, ng) => {
+    const url = URL.createObjectURL(file), im = new Image();
+    im.onload = () => {
+      const k = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight));
+      const c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      ok(c.toDataURL('image/jpeg', 0.82));
+    };
+    im.onerror = () => { URL.revokeObjectURL(url); ng(new Error('image')); };
+    im.src = url;
+  });
+}
+const needPhoto = () => st && st.card_mode === 'required';
+const usePhoto = () => st && st.card_mode !== 'off';
+const canIssue = () => !!draft.trim() && (!needPhoto() || !!photo) && !busy && !photoBusy;
 
 async function api(body) {
   const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: KEY }, body: JSON.stringify(body) });
   const j = await r.json().catch(() => ({ error: 'net' }));
   return j;
 }
-const ERR = { before: '整理券の発行はまだ始まっていません。', after: '本日の整理券の発行は終了しました。', paused: 'ただいま整理券の発行を停止しています。', closed: '本日は休診日です。', soldout: '本日の整理券はすべて配布しました。', full: '本日のこの先生の整理券は終了しました。', dup: 'このスマホでは、すでにこの先生の整理券を取っています。', name: 'お名前をフルネームで入れてください。', busy: '短い時間に多く発行されています。少し待ってからお試しください。', net: '通信できませんでした。電波の良いところでもう一度お試しください。' };
+const ERR = { before: '整理券の発行はまだ始まっていません。', after: '本日の整理券の発行は終了しました。', paused: 'ただいま整理券の発行を停止しています。', closed: '本日は休診日です。', soldout: '本日の整理券はすべて配布しました。', full: '本日のこの先生の整理券は終了しました。', dup: 'このスマホでは、すでにこの先生の整理券を取っています。', name: 'お名前をフルネームで入れてください。', card_required: '診察券の写真を撮ってください。', card: '写真を読み込めませんでした。もう一度撮ってください。', busy: '短い時間に多く発行されています。少し待ってからお試しください。', net: '通信できませんでした。電波の良いところでもう一度お試しください。' };
 
 async function load() {
   const [s, m] = await Promise.all([api({ action: 'status' }), saved.tokens.length ? api({ action: 'mine', tokens: saved.tokens }) : { tickets: [] }]);
@@ -99,6 +121,7 @@ function ticketCard(t) {
       now ? `<div class="eta">まもなく順番です</div><div class="ahead">受付にお越しください</div>` :
       `<div class="eta">あと ${t.ahead} 人</div><div class="ahead">順番が近づいたらご来院ください</div>`) + `</div>` +
     (end ? '' : `<div class="tk-foot"><span>${t.line ? `<span class="lineok">LINEでお知らせします</span>（${st.notify_ahead}人前・順番のとき）` : '順番は自動で更新されます'}</span><button class="ghost" data-cancel="${esc(t.token)}">取り消す</button></div>
+      ${!t.card && usePhoto() ? `<div class="addcard"><label for="ac-${esc(t.token)}">診察券の写真を送る</label><input type="file" id="ac-${esc(t.token)}" data-addcard="${esc(t.token)}" accept="image/*" capture="environment" hidden></div>` : ''}
       <div class="shot"><b>この画面をスクリーンショットで残しておいてください。</b>別のスマホやブラウザでは整理券が表示されないことがあります。そのときは、受付で番号とお名前をお伝えください。</div>`);
 }
 
@@ -116,10 +139,15 @@ function render() {
     if (have) h += `</div>` + ticketCard(have);
     else if (d.full) h += `<p class="err">本日のこの先生の整理券は終了しました。</p></div>`;
     else if (!open) h += `<p class="err">${ERR[st.state] || ''}</p></div>`;
-    else h += `<label class="fl" for="nm">受診される方のお名前（フルネーム）<em>必須</em></label>
+    else h += (usePhoto() ? `<div class="fl">診察券の写真${needPhoto() ? '<em>必須</em>' : '<em style="background:var(--sub)">任意</em>'}</div>
+      ${photo ? `<div class="cardprev"><img src="${photo}" alt="撮影した診察券"><button class="ghost" data-retake>撮り直す</button></div>`
+        : `<label class="cardbtn" for="cardIn">${photoBusy ? '読み込んでいます…' : '<b>診察券を撮影する</b><span>カメラが開きます。診察券の表を、文字が読めるように撮ってください</span>'}</label>`}
+      <input type="file" id="cardIn" accept="image/*" capture="environment" hidden>` : '') + `
+      <label class="fl" for="nm">受診される方のお名前（フルネーム）<em>必須</em></label>
       <input id="nm" class="tx" autocomplete="name" maxlength="40" placeholder="例：成城 花子" value="${esc(draft)}">
       <p class="note">受付でお名前をお呼びします。</p>
-      <button class="big" id="issueBtn" ${draft.trim() && !busy ? '' : 'disabled'}>${busy ? '発行しています…' : '整理券を発行する'}</button>
+      <button class="big" id="issueBtn" ${canIssue() ? '' : 'disabled'}>${busy ? '発行しています…' : '整理券を発行する'}</button>
+      ${needPhoto() && !photo ? '<p class="note" style="text-align:center">診察券の写真とお名前を入れると、発行できます。</p>' : ''}
       ${err ? `<p class="err">${esc(err)}</p>` : ''}</div>`;
     h += `<button class="ghost back" data-back>← 先生の一覧へ</button>`;
     view.innerHTML = h; return;
@@ -140,16 +168,31 @@ function render() {
   view.innerHTML = h;
 }
 
-view.addEventListener('input', e => { if (e.target.id === 'nm') { draft = e.target.value; const b = document.getElementById('issueBtn'); if (b) b.disabled = !draft.trim() || busy; } });
+view.addEventListener('input', e => { if (e.target.id === 'nm') { draft = e.target.value; const b = document.getElementById('issueBtn'); if (b) b.disabled = !canIssue(); } });
+view.addEventListener('change', async e => {
+  const inp = e.target; if (inp.type !== 'file' || !inp.files?.[0]) return;
+  const f = inp.files[0];
+  if (inp.id === 'cardIn') {
+    photoBusy = true; err = ''; render();
+    try { photo = await compress(f); } catch { err = ERR.card; }
+    photoBusy = false; render();
+  } else if (inp.dataset.addcard) { // 整理券を取ったあとに送る
+    const lab = inp.previousElementSibling; if (lab) lab.textContent = '送っています…';
+    try { const j = await api({ action: 'card_add', token: inp.dataset.addcard, card: await compress(f) }); if (j.error) throw 0; } catch { alertBox('写真を送れませんでした。もう一度お試しください。'); }
+    await load();
+  }
+});
+function alertBox(t) { const el = document.createElement('p'); el.className = 'err'; el.textContent = t; view.prepend(el); setTimeout(() => el.remove(), 5000); }
 view.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.doc) { sel = b.dataset.doc; err = ''; render(); scrollTo(0, 0); }
   else if ('back' in b.dataset) { sel = null; render(); }
+  else if ('retake' in b.dataset) { photo = null; render(); setTimeout(() => document.getElementById('cardIn')?.click(), 0); }
   else if (b.id === 'issueBtn') {
     busy = true; err = ''; render();
-    const j = await api({ action: 'issue', doctor_id: sel, name: draft.trim(), device_id: device, id_token: idToken });
+    const j = await api({ action: 'issue', doctor_id: sel, name: draft.trim(), device_id: device, id_token: idToken, ...(photo ? { card: photo } : {}) });
     busy = false;
-    if (j.ticket) { saved.tokens.push(j.ticket.token); ls.set('sk_tickets', saved); ls.set('sk_name', draft.trim()); }
+    if (j.ticket) { saved.tokens.push(j.ticket.token); ls.set('sk_tickets', saved); ls.set('sk_name', draft.trim()); photo = null; }
     else err = ERR[j.error] || '発行できませんでした。もう一度お試しください。';
     await load();
   } else if (b.dataset.cancel) {
@@ -168,7 +211,7 @@ view.addEventListener('click', async e => {
   }
   await load();
   // 先生・受付が「診察終了」を押したら、すぐに画面を更新（つながらないときは30秒ごと）
-  const safeLoad = () => { if (!busy && document.activeElement?.id !== 'nm') load(); };
+  const safeLoad = () => { if (!busy && !photoBusy && document.activeElement?.id !== 'nm') load(); };
   let tm = null;
   try {
     supabase.createClient(API.replace('/functions/v1/ticket', ''), KEY).channel('ticket-updates')

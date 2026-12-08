@@ -48,6 +48,9 @@ input[type=checkbox]{min-height:auto;width:20px;height:20px}
 .doctbl{width:100%;border-collapse:collapse;font-size:15px}
 .doctbl td,.doctbl th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
 .doctbl input{width:100%;min-height:40px}
+.mini{border:1px solid var(--leaf);background:#fbfefc;color:var(--deep);border-radius:8px;font:inherit;font-size:12px;font-weight:700;padding:2px 8px;cursor:pointer;margin-left:4px}
+.ov{position:fixed;inset:0;background:rgba(10,30,24,.6);z-index:20;display:grid;place-items:center;padding:16px}
+.ovin{background:#fff;border-radius:16px;padding:12px;max-width:min(560px,100%);width:100%}.ovin img{width:100%;max-height:70vh;object-fit:contain;border-radius:10px;background:var(--soft)}
 .login{max-width:380px;margin:60px auto}
 .err{color:#b4472a;font-weight:700;font-size:14px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:12px;padding:10px 16px;font-size:14px;z-index:10}
@@ -111,6 +114,13 @@ async function load() {
   if (data.error) { app.innerHTML = `<p class="err">読み込めませんでした。</p>`; return; }
   render();
 }
+function showCard(url) {
+  const o = document.createElement('div'); o.className = 'ov';
+  o.innerHTML = `<div class="ovin"><img alt="診察券の写真"><button class="ghost" style="flex:none;width:100%;margin-top:10px">閉じる</button><p class="dr">写真は7日たつと自動で消えます。</p></div>`;
+  o.querySelector('img').src = url;
+  o.addEventListener('click', e => { if (e.target === o || e.target.closest('button')) o.remove(); });
+  document.body.appendChild(o);
+}
 function deskUrl() { return new URL('ticket-desk.html?k=' + data.settings.desk_key, location.href).href; }
 function render() {
   const s = data.settings;
@@ -128,11 +138,11 @@ function render() {
     const nx = w[0], after = w.slice(1, 4);
     return `<div class="card"><div class="dn">${esc(d.name)}</div><div class="dr">${esc(d.role || '')}・1人 約${d.avg_minutes}分</div>
       <div class="stats"><div><b>${d.done_upto}</b><small>番まで終了</small></div><div><b>${w.length}</b><small>人待ち</small></div><div><b>${d.issued}</b><small>番まで発行</small></div></div>
-      ${nx ? `<div class="next"><div class="dr">次に呼ぶ人</div><span class="no">${nx.number}</span><b>${esc(nx.name)} 様</b>${nx.line ? '<span class="tag">LINE</span>' : ''}
+      ${nx ? `<div class="next"><div class="dr">次に呼ぶ人</div><span class="no">${nx.number}</span><b>${esc(nx.name)} 様</b>${nx.line ? '<span class="tag">LINE</span>' : ''}${nx.card ? ` <button class="mini" data-card="${esc(nx.id)}">診察券を見る</button>` : ''}
         ${after.length ? `<div class="dr" style="margin-top:4px">そのあと：${after.map(t => `${t.number}番 ${esc(t.name)}様`).join('、')}</div>` : ''}</div>` : `<div class="next"><span class="dr">待っている人はいません</span></div>`}
       <button class="big" data-next="${esc(d.id)}" ${nx ? '' : 'disabled'}>${nx ? `${nx.number}番 診察終了` : '待ちなし'}</button>
       <div class="btns"><button class="ghost" data-skip="${esc(d.id)}" ${nx ? '' : 'disabled'}>不在で飛ばす</button><button class="ghost" data-undo="${esc(d.id)}" ${d.done_upto ? '' : 'disabled'}>1つ戻す</button></div>
-      <details><summary>本日の整理券一覧（${d.tickets.length}件）</summary><div class="list">${d.tickets.map(t => `<div class="li st-${t.status}"><span class="n">${t.number}</span><span>${esc(t.name)} 様${t.line ? '<span class="tag">LINE</span>' : ''}</span>
+      <details><summary>本日の整理券一覧（${d.tickets.length}件）</summary><div class="list">${d.tickets.map(t => `<div class="li st-${t.status}"><span class="n">${t.number}</span><span>${esc(t.name)} 様${t.line ? '<span class="tag">LINE</span>' : ''}${t.card ? ` <button class="mini" data-card="${esc(t.id)}">診察券</button>` : ''}</span>
         <select data-set="${esc(t.id)}" aria-label="${t.number}番の状態">${Object.entries(ST).map(([k, v]) => `<option value="${k}" ${k === t.status ? 'selected' : ''}>${v}</option>`).join('')}</select></div>`).join('') || '<p class="dr">まだありません</p>'}</div></details></div>`;
   }).join('') + `</div>`;
   if (!data.doctors.length) h += `<div class="card"><p>本日の先生がいません。上で今日の先生を選ぶか、下の「先生の設定」で曜日を入れてください。</p></div>`;
@@ -146,6 +156,7 @@ function render() {
     <label>午後の診療<input id="s_pm" value="${esc((s.sessions[1] || []).join('-'))}" placeholder="14:00-18:00"></label>
     <label>患者さんへのお知らせ（任意）<input id="s_msg" maxlength="200" value="${esc(s.message || '')}" placeholder="例：本日は院長の診察は午前のみです"></label>
     <div><div class="dr" style="margin-bottom:4px">休診日（配布しない曜日）</div><div style="display:flex;gap:10px;flex-wrap:wrap">${DOW.map((n, i) => `<label class="row"><input type="checkbox" data-dow="${i}" ${s.closed_days.includes(i) ? 'checked' : ''}>${n}</label>`).join('')}</div></div>
+    <label>診察券の写真<select id="s_card">${[['required', '必須（撮らないと発行できない）'], ['optional', '任意'], ['off', '使わない']].map(([v, l]) => `<option value="${v}" ${s.card_mode === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
     <label class="row"><input type="checkbox" id="s_pause" ${s.paused ? 'checked' : ''}>配布を一時停止する</label>
   </div><p><button class="save" type="submit">設定を保存</button></p></form>`;
 
@@ -168,6 +179,10 @@ app.addEventListener('click', async e => {
   const run = async (body, msg) => { busy = true; b.disabled = true; try { await call(body); toast(msg); } finally { busy = false; } await load(); };
   if (b.dataset.desk) { const w = window.open(b.dataset.desk, 'sumioka-desk', 'width=360,height=500,menubar=no,toolbar=no,location=no'); if (!w) toast('小窓を開けませんでした（ポップアップを許可してください）'); return; }
   if (b.dataset.copy) { try { await navigator.clipboard.writeText(b.dataset.copy); toast('先生の小窓のURLをコピーしました'); } catch { prompt('このURLを先生のパソコンで開いてください', b.dataset.copy); } return; }
+  if (b.dataset.card) { // 診察券の写真（5分だけ見られるURL）
+    try { const j = await call({ action: 'staff_card', ticket_id: b.dataset.card }); if (!j.url) throw 0; showCard(j.url); } catch { toast('写真を開けませんでした'); }
+    return;
+  }
   if (b.dataset.next) run({ action: 'staff_next', doctor_id: b.dataset.next }, '診察終了にしました');
   else if (b.dataset.skip) run({ action: 'staff_next', doctor_id: b.dataset.skip, skip: true }, '飛ばしました（一覧から「待ち」に戻せます）');
   else if (b.dataset.undo) run({ action: 'staff_undo', doctor_id: b.dataset.undo }, '1つ戻しました');
@@ -193,7 +208,7 @@ app.addEventListener('submit', async e => {
   if (ses.some(p => p.length !== 2 || p.some(t => !/^\d{2}:\d{2}$/.test(t)))) return toast('診療時間は「10:00-12:00」の形で入れてください');
   editing = false; busy = true;
   try {
-    await call({ action: 'staff_settings', issue_start: g('s_start'), issue_end: g('s_end'), daily_total: +g('s_total') || null, notify_ahead: +g('s_ahead'), sessions: ses, message: g('s_msg'), paused: document.getElementById('s_pause').checked, closed_days: [...document.querySelectorAll('[data-dow]:checked')].map(x => +x.dataset.dow) });
+    await call({ action: 'staff_settings', issue_start: g('s_start'), issue_end: g('s_end'), daily_total: +g('s_total') || null, notify_ahead: +g('s_ahead'), sessions: ses, message: g('s_msg'), paused: document.getElementById('s_pause').checked, card_mode: document.getElementById('s_card').value, closed_days: [...document.querySelectorAll('[data-dow]:checked')].map(x => +x.dataset.dow) });
     toast('設定を保存しました');
   } finally { busy = false; }
   load();
