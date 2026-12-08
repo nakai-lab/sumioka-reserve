@@ -149,14 +149,14 @@ function render() {
     <label class="row"><input type="checkbox" id="s_pause" ${s.paused ? 'checked' : ''}>配布を一時停止する</label>
   </div><p><button class="save" type="submit">設定を保存</button></p></form>`;
 
-  h += `<h2>先生の設定</h2><div class="card"><table class="doctbl"><thead><tr><th>お名前</th><th>科・肩書き</th><th>1人の目安（分）</th><th>先生ごとの上限</th><th>診察する曜日</th><th>使う</th><th></th></tr></thead><tbody>` +
+  h += `<h2>先生の設定</h2><div class="card"><table class="doctbl"><thead><tr><th>お名前</th><th>科・肩書き</th><th>1人の目安（分）</th><th>先生ごとの上限</th><th>診察する曜日</th><th>出勤</th><th></th></tr></thead><tbody>` +
     [...data.all_doctors, { id: '', name: '', role: '', avg_minutes: 8, daily_limit: null, active: true, sort: data.all_doctors.length + 1 }].map(d => `<tr data-doc="${esc(d.id)}">
       <td><input data-f="name" value="${esc(d.name)}" placeholder="${d.id ? '' : '先生を追加'}" aria-label="お名前"></td>
       <td><input data-f="role" value="${esc(d.role || '')}" aria-label="科・肩書き"></td>
       <td><input data-f="avg_minutes" type="number" min="1" max="120" value="${d.avg_minutes}" aria-label="1人の目安（分）"></td>
       <td><input data-f="daily_limit" type="number" min="1" value="${d.daily_limit ?? ''}" placeholder="なし" aria-label="先生ごとの上限"></td>
       <td><div style="display:flex;gap:6px;flex-wrap:wrap">${DOW.map((n, i) => `<label class="row" style="gap:2px"><input type="checkbox" data-wd="${i}" ${(d.weekdays || []).includes(i) ? 'checked' : ''}>${n}</label>`).join('')}</div></td>
-      <td><label class="row"><input type="checkbox" data-f="active" ${d.active ? 'checked' : ''}>使う</label></td>
+      <td><label class="row"><input type="checkbox" data-f="active" ${d.active ? 'checked' : ''}>出勤</label></td>
       <td><button class="ghost" data-savedoc="${esc(d.id)}" data-sort="${d.sort}">${d.id ? '保存' : '追加'}</button></td></tr>`).join('') + `</tbody></table></div>`;
   app.innerHTML = h;
 }
